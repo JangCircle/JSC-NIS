@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>합동참모본부 · 국가정보원 지휘실 | 표적 분류 및 탄도미사일 매칭 AI</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Pretendard & JetBrains Mono -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .surface-card {
+      background-color: #111827;
+      border: 1px solid #1e293b;
+    }
+    .excel-sheet-tab {
+      position: relative;
+      border: 1px solid #1e293b;
+      border-bottom: none;
+      transition: all 0.15s ease;
+    }
+    .excel-sheet-tab.active {
+      background-color: #111827;
+      color: #38bdf8;
+      border-color: #334155;
+      font-weight: 700;
+    }
+    .excel-sheet-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background-color: #38bdf8;
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- 상단 헤더 & Excel 스타일 시트 탭 바 -->
+  <header class="bg-[#0d1320]/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-[1560px] mx-auto px-4 sm:px-6 pt-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono-code font-semibold px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">
+                JCS · NIS WORKBOOK · ML + 3D
+              </span>
+              <span id="header-active-sheet" class="text-xs text-slate-400 font-mono-code">SHEET 1 / 5 ACTIVE</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight mt-0.5">
+              합동참모본부 · 국가정보원 지휘실 | 표적 분류 및 탄도미사일 매칭 AI
+            </h1>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-400 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-lg self-start md:self-auto">
+          AI 단독 추천 모드 · <span class="text-emerald-400 font-semibold">수동 미사일 변경 잠금</span>
+        </div>
+      </div>
+
+      <!-- Excel 워크북 시트 탭 바 (5개 시트) -->
+      <nav aria-label="워크북 시트 탭" class="flex items-end gap-1 overflow-x-auto no-scrollbar pt-1">
+        <button id="sheet-btn-s1" onclick="switchSheet('s1')"
+          class="excel-sheet-tab active px-3.5 py-2 rounded-t-lg text-xs sm:text-sm whitespace-nowrap cursor-pointer">
+          1. ML 지휘부 분류 &amp; 미사일 추천
+        </button>
+        <button id="sheet-btn-s2" onclick="switchSheet('s2')"
+          class="excel-sheet-tab px-3.5 py-2 rounded-t-lg text-xs sm:text-sm text-slate-400 hover:text-white bg-slate-950/60 whitespace-nowrap cursor-pointer">
+          2. 지휘부 3D 단면 분석
+        </button>
+        <button id="sheet-btn-s3" onclick="switchSheet('s3')"
+          class="excel-sheet-tab px-3.5 py-2 rounded-t-lg text-xs sm:text-sm text-slate-400 hover:text-white bg-slate-950/60 whitespace-nowrap cursor-pointer">
+          3. 탄도미사일 3D 정밀 뷰어
+        </button>
+        <button id="sheet-btn-s4" onclick="switchSheet('s4')"
+          class="excel-sheet-tab px-3.5 py-2 rounded-t-lg text-xs sm:text-sm text-slate-400 hover:text-white bg-slate-950/60 whitespace-nowrap cursor-pointer">
+          4. 학습 데이터셋 (12개 지휘부)
+        </button>
+        <button id="sheet-btn-s5" onclick="switchSheet('s5')"
+          class="excel-sheet-tab px-3.5 py-2 rounded-t-lg text-xs sm:text-sm text-slate-400 hover:text-white bg-slate-950/60 whitespace-nowrap cursor-pointer">
+          5. 미사일 제원표
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 알림 배너 -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-sky-400/50 text-xs sm:text-sm text-sky-200 shadow-lg">
+    알림
+  </div>
+
+  <!-- 메인 워크북 시트 영역 -->
+  <main class="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 1 (MAIN): 1. ML 지휘부 분류 & 미사일 추천 -->
+    <!-- ===================================================================== -->
+    <section id="sheet-s1" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 좌측 4열: 탐지 표적 제원 입력 패널 -->
+      <div class="lg:col-span-4 surface-card rounded-2xl p-5 sm:p-6">
+        <div class="pb-4 mb-5 border-b border-slate-800">
+          <span class="text-xs font-mono-code font-semibold text-sky-400">CELL A1:D12 · TARGET INPUT</span>
+          <h2 class="text-lg font-bold text-white mt-0.5">신규 탐지 지휘부 제원 입력</h2>
+        </div>
+
+        <!-- 시나리오 / 학습 표적 프리셋 드롭다운 -->
+        <div class="mb-5">
+          <label for="preset-select" class="block text-xs font-semibold text-slate-300 mb-2">
+            표적 프리셋 선택 (신규 미확인 표적 3종 + 기준 지휘부 12종)
+          </label>
+          <select id="preset-select" onchange="applyPreset(this.value)"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-400">
+            <optgroup label="신규 탐지 미확인 표적 (발표 시연용)">
+              <option value="unknown_1" selected>미확인 표적 A — 심층 암반 지휘벙커 (깊이 115m, 벽 8.5m)</option>
+              <option value="unknown_2">미확인 표적 B — 초고심도 국가 지휘부 (깊이 145m, 벽 13.5m)</option>
+              <option value="unknown_3">미확인 표적 C — 도심 지하 위기관리센터 (깊이 18m, 벽 2.2m)</option>
+            </optgroup>
+            <optgroup label="학습된 기준 지휘부 12종">
+              <option value="fac_1">[북한] 주석궁 (깊이 110m, 벽 9.0m)</option>
+              <option value="fac_2">[북한] 김정은 주거공간 (깊이 85m, 벽 6.5m)</option>
+              <option value="fac_3">[북한] 김정은 별장 (깊이 45m, 벽 3.8m)</option>
+              <option value="fac_4">[북한] 그 외 북한 군단 지휘부 (깊이 35m, 벽 3.0m)</option>
+              <option value="fac_5">[중국] 중국 지휘부 (깊이 140m, 벽 13.0m)</option>
+              <option value="fac_6">[중국] 시진핑 주거공간 (깊이 95m, 벽 8.0m)</option>
+              <option value="fac_7">[중국] 시진핑 개인시설 (깊이 60m, 벽 4.8m)</option>
+              <option value="fac_8">[중국] 그 외 중국 군단 지휘부 (깊이 40m, 벽 3.5m)</option>
+              <option value="fac_9">[일본] 일본 지휘부 (깊이 32m, 벽 3.2m)</option>
+              <option value="fac_10">[일본] 일본 총리 시설 (깊이 16m, 벽 2.0m)</option>
+              <option value="fac_11">[일본] 일본 총리 주거시설 (깊이 10m, 벽 1.4m)</option>
+              <option value="fac_12">[일본] 그 외 일본 군단 지휘부 (깊이 22m, 벽 2.4m)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- 4대 핵심 제원 입력 컨트롤 -->
+        <div class="space-y-4">
+          <!-- 1. 지하 깊이 -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
+            <div class="flex justify-between items-center mb-2">
+              <label for="input-depth" class="text-xs font-semibold text-slate-200">1. 지하 매설 깊이</label>
+              <div class="flex items-center gap-1.5">
+                <input id="input-depth" type="number" min="5" max="150" step="1" value="115"
+                  oninput="syncParam('depth', this.value)"
+                  class="w-16 px-2 py-1 text-right font-mono-code text-xs sm:text-sm bg-slate-900 border border-slate-700 rounded-lg text-sky-300 focus:outline-none focus:border-sky-400" />
+                <span class="text-xs font-mono-code text-slate-400">m</span>
+              </div>
+            </div>
+            <input id="range-depth" type="range" min="5" max="150" step="1" value="115"
+              oninput="syncParam('depth', this.value)" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono-code">
+              <span>5m</span>
+              <span>75m</span>
+              <span>150m</span>
+            </div>
+          </div>
+
+          <!-- 2. 방호벽 두께 -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
+            <div class="flex justify-between items-center mb-2">
+              <label for="input-wall" class="text-xs font-semibold text-slate-200">2. 강화콘크리트 방호벽 두께</label>
+              <div class="flex items-center gap-1.5">
+                <input id="input-wall" type="number" min="0.5" max="15" step="0.1" value="8.5"
+                  oninput="syncParam('wall', this.value)"
+                  class="w-16 px-2 py-1 text-right font-mono-code text-xs sm:text-sm bg-slate-900 border border-slate-700 rounded-lg text-sky-300 focus:outline-none focus:border-sky-400" />
+                <span class="text-xs font-mono-code text-slate-400">m</span>
+              </div>
+            </div>
+            <input id="range-wall" type="range" min="0.5" max="15" step="0.1" value="8.5"
+              oninput="syncParam('wall', this.value)" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono-code">
+              <span>0.5m</span>
+              <span>7.5m</span>
+              <span>15.0m</span>
+            </div>
+          </div>
+
+          <!-- 3. 암반/지반 강도 -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
+            <div class="flex justify-between items-center mb-2">
+              <label for="range-rock" class="text-xs font-semibold text-slate-200">3. 암반 · 지반 강도 등급</label>
+              <span id="label-rock" class="text-xs font-mono-code font-semibold text-amber-300">Lv.5 · 심부 화강암</span>
+            </div>
+            <input id="range-rock" type="range" min="1" max="5" step="1" value="5"
+              oninput="syncRock(this.value)" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+              <span>1: 일반토사</span>
+              <span>3: 퇴적·풍화암</span>
+              <span>5: 심부화강암</span>
+            </div>
+          </div>
+
+          <!-- 4. 방공망 밀도 -->
+          <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90">
+            <div class="flex justify-between items-center mb-2">
+              <label for="range-ad" class="text-xs font-semibold text-slate-200">4. 주변 방공망 요격 밀도</label>
+              <span id="label-ad" class="text-xs font-mono-code font-semibold text-rose-300">9 / 10 (다층 요격망)</span>
+            </div>
+            <input id="range-ad" type="range" min="1" max="10" step="1" value="9"
+              oninput="syncAd(this.value)" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono-code">
+              <span>1 (취약)</span>
+              <span>5 (표준)</span>
+              <span>10 (최고밀도)</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="runAnalysis(true)"
+          class="mt-6 w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 active:bg-sky-600 text-slate-950 font-bold text-sm transition cursor-pointer shadow-sm">
+          ML 지휘부 분류 및 미사일 추천 실행
+        </button>
+      </div>
+
+      <!-- 우측 8열: 분리된 3D 뷰어 2칸 + ML 분류 및 AI 단독 추천 결과 2칸 -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- 상단 행: 분리된 2개의 3D 뷰어 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- Card A: 지휘부 3D 단면 모델 -->
+          <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+              <div>
+                <span class="text-[11px] font-mono-code text-sky-400">BUNKER CROSS-SECTION 3D</span>
+                <h3 class="text-base font-bold text-white">지휘부 3D 단면 모델</h3>
+              </div>
+              <span id="badge-bunker-3d" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono-code text-sky-300">
+                깊이 115m · 벽 8.5m
+              </span>
+            </div>
+
+            <div id="s1-bunker-slot" class="relative w-full h-[320px] rounded-xl bg-[#090d16] border border-slate-800/90 overflow-hidden">
+              <!-- Three.js Bunker Canvas 이동/마운트 영역 -->
+              <div id="bunker-canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+              <div class="absolute bottom-2.5 inset-x-2.5 flex justify-between items-center text-[11px] text-slate-400 pointer-events-none">
+                <span class="px-2 py-0.5 rounded bg-slate-900/85 border border-slate-800">드래그: 회전 · 휠: 줌</span>
+                <span id="badge-rock-layer" class="px-2 py-0.5 rounded bg-slate-900/85 border border-slate-800 text-slate-300">심부 화강암층</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card B: AI 추천 탄도미사일 3D 모델 (단일 고정, 수동 전환 버튼 없음) -->
+          <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+              <div>
+                <span class="text-[11px] font-mono-code text-amber-400">AI LOCKED RECOMMENDATION</span>
+                <h3 id="title-missile-3d" class="text-base font-bold text-white">AI 추천 탄도미사일: Hyunmoo4 (2)</h3>
+              </div>
+              <button id="btn-autorotate" onclick="toggleMissileAutoRotate()"
+                class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300 transition cursor-pointer">
+                자동회전: ON
+              </button>
+            </div>
+
+            <div id="s1-missile-slot" class="relative w-full h-[320px] rounded-xl bg-[#090d16] border border-slate-800/90 overflow-hidden">
+              <!-- Three.js Missile Canvas 이동/마운트 영역 -->
+              <div id="missile-canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+              <div class="absolute bottom-2.5 inset-x-2.5 flex justify-between items-center text-[11px] text-slate-400 pointer-events-none">
+                <span class="px-2 py-0.5 rounded bg-slate-900/85 border border-slate-800">드래그: 회전 · 휠: 줌</span>
+                <span id="badge-missile-code" class="px-2 py-0.5 rounded bg-slate-900/85 border border-amber-500/30 text-amber-300 font-mono-code">Hyunmoo4 (2)</span>
+              </div>
+            </div>
+
+            <div class="mt-3 px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+              <span>ML 분류 및 표적 방호 제원 기반 단독 선정</span>
+              <span class="font-mono-code text-amber-300 font-semibold">LOCKED BY AI</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 하단 행: 머신러닝 지휘부 분류 결과 & AI 단독 추천 미사일 분석 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- 좌측 결과: 머신러닝 지휘부 분류 -->
+          <div class="surface-card rounded-2xl p-5">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+              <div>
+                <span class="text-[11px] font-mono-code text-sky-400">K-NN CLASSIFICATION (K=5)</span>
+                <h3 class="text-base font-bold text-white">머신러닝 지휘부 유형 분류</h3>
+              </div>
+              <span class="text-xs text-slate-400">
+                일치도 <strong id="res-confidence" class="font-mono-code text-emerald-400 text-sm ml-1">94.2%</strong>
+              </span>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 mb-4">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span id="res-country-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                  북한 권역
+                </span>
+                <span id="res-category-tag" class="text-xs text-slate-400">최고 수뇌부 지휘구역</span>
+              </div>
+              <div id="res-facility-title" class="text-lg font-bold text-white">
+                주석궁
+              </div>
+              <p id="res-facility-desc" class="text-xs text-slate-400 mt-1 leading-relaxed">
+                심부 화강암 암반 하부 110m급 및 9m급 초후판 방호벽 지휘구역 제원
+              </p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs text-slate-400 mb-2">
+                <span class="font-semibold text-slate-300">최근접 이웃 후보 순위 (Top-3)</span>
+                <span class="font-mono-code">가중치 확률</span>
+              </div>
+              <div id="top3-container" class="space-y-2.5">
+                <!-- JS 동적 렌더링 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 결과: AI 단독 추천 탄도미사일 -->
+          <div class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+                <div>
+                  <span class="text-[11px] font-mono-code text-amber-400">SINGLE AI PROPOSAL</span>
+                  <h3 class="text-base font-bold text-white">AI 추천 탄도미사일 제안</h3>
+                </div>
+                <span id="res-pen-status" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  관통 타격 적합
+                </span>
+              </div>
+
+              <div class="flex items-baseline justify-between gap-2 mb-1">
+                <div id="res-missile-name" class="text-xl sm:text-2xl font-extrabold text-amber-300 font-mono-code tracking-tight">
+                  Hyunmoo4 (2)
+                </div>
+                <span id="res-missile-role" class="text-xs font-medium text-sky-300 text-right">
+                  고위력 지대지 벙커버스터 탄도탄
+                </span>
+              </div>
+
+              <p id="res-missile-rationale" class="text-xs text-slate-300 leading-relaxed mt-2 mb-4">
+                초고중량 탄두의 수직 종말 낙하 운동에너지를 이용해 심부 화강암 하부 100m급 핵심 수뇌부 벙커를 붕괴시킵니다.
+              </p>
+            </div>
+
+            <!-- 4대 제원 요약 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-800 text-center">
+              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80">
+                <div class="text-[10px] text-slate-400">최대 사거리</div>
+                <div id="spec-range" class="text-xs font-mono-code font-bold text-white mt-0.5">800 km</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80">
+                <div class="text-[10px] text-slate-400">탄두 중량</div>
+                <div id="spec-warhead" class="text-xs font-mono-code font-bold text-sky-300 mt-0.5">2,000 kg</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80">
+                <div class="text-[10px] text-slate-400">관통 성능</div>
+                <div id="spec-pen" class="text-xs font-mono-code font-bold text-amber-300 mt-0.5">콘크리트 11.5m</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80">
+                <div class="text-[10px] text-slate-400">종말 속도</div>
+                <div id="spec-speed" class="text-xs font-mono-code font-bold text-emerald-300 mt-0.5">Mach 8.0+</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 2: 2. 지휘부 3D 단면 분석 -->
+    <!-- ===================================================================== -->
+    <section id="sheet-s2" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 surface-card rounded-2xl p-5">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-mono-code text-sky-400">SHEET 2 · BUNKER STRUCTURAL 3D</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">지휘부 3D 단면 상세 분석</h2>
+          </div>
+          <span id="s2-bunker-badge" class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono-code text-sky-300">
+            깊이 115m · 벽 8.5m
+          </span>
+        </div>
+        <div id="s2-bunker-slot" class="w-full h-[420px] rounded-xl bg-[#090d16] border border-slate-800 overflow-hidden"></div>
+      </div>
+
+      <div class="lg:col-span-5 surface-card rounded-2xl p-5 space-y-4">
+        <div class="pb-3 border-b border-slate-800">
+          <span class="text-xs font-mono-code text-sky-400">STRATA &amp; PROTECTION BREAKDOWN</span>
+          <h3 class="text-base font-bold text-white mt-0.5">지층 및 방호 구조 진단</h3>
+        </div>
+        <div id="s2-metrics" class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-xs text-slate-400">현재 표적 깊이</div>
+            <div id="s2-val-depth" class="text-xl font-mono-code font-bold text-sky-300 mt-1">115 m</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-xs text-slate-400">방호벽 두께</div>
+            <div id="s2-val-wall" class="text-xl font-mono-code font-bold text-amber-300 mt-1">8.5 m</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-xs text-slate-400">암반 강도 등급</div>
+            <div id="s2-val-rock" class="text-sm font-bold text-white mt-1.5">Lv.5 · 심부 화강암</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-xs text-slate-400">상공 방공망 밀도</div>
+            <div id="s2-val-ad" class="text-sm font-mono-code font-bold text-rose-300 mt-1.5">9 / 10</div>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+          <p><strong class="text-white">• 지표면 및 상부 구조:</strong> 위성·정찰 식별용 지상 본관 및 통신 안테나 구역</p>
+          <p><strong class="text-sky-300">• 암반 지층 블록:</strong> 매설 깊이와 암반 등급에 비례해 단면 깊이와 지층 강도가 반영됨</p>
+          <p><strong class="text-amber-300">• 강화콘크리트 외벽 &amp; 내부 코어:</strong> 외벽 두께가 두꺼울수록 외곽 콘크리트 셸이 확장되며, 적색 코어는 지하 지휘통제실을 나타냄</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 3: 3. 탄도미사일 3D 정밀 뷰어 (7종 열람 가능) -->
+    <!-- ===================================================================== -->
+    <section id="sheet-s3" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 surface-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+          <div>
+            <span class="text-xs font-mono-code text-amber-400">SHEET 3 · PRECISION 3D CATALOG</span>
+            <h2 id="s3-missile-title" class="text-lg font-bold text-white mt-0.5">탄도미사일 3D 정밀 뷰어: Hyunmoo4 (2)</h2>
+          </div>
+          <span id="s3-missile-badge" class="px-3 py-1 rounded-lg bg-slate-950 border border-amber-500/30 text-xs font-mono-code text-amber-300">
+            Hyunmoo4 (2)
+          </span>
+        </div>
+
+        <div id="s3-missile-slot" class="w-full h-[400px] rounded-xl bg-[#090d16] border border-slate-800 overflow-hidden"></div>
+
+        <!-- 7종 미사일 카탈로그 선택 바 (열람 전용) -->
+        <div class="mt-4">
+          <div class="text-xs text-slate-400 mb-2">7종 탄도미사일 모델 열람 선택:</div>
+          <div id="s3-catalog-buttons" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 surface-card rounded-2xl p-5 space-y-4">
+        <div class="pb-3 border-b border-slate-800">
+          <span class="text-xs font-mono-code text-amber-400">3D MODEL ANATOMY &amp; SPECS</span>
+          <h3 id="s3-detail-name" class="text-base font-bold text-white mt-0.5">Hyunmoo4 (2)</h3>
+        </div>
+        <p id="s3-detail-role" class="text-xs font-semibold text-sky-300"></p>
+        <p id="s3-detail-visual" class="text-xs text-slate-300 leading-relaxed p-3.5 rounded-xl bg-slate-950/80 border border-slate-800"></p>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-slate-400">사거리</div>
+            <div id="s3-spec-range" class="font-mono-code font-bold text-white mt-0.5"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-slate-400">탄두 특성</div>
+            <div id="s3-spec-warhead" class="font-mono-code font-bold text-sky-300 mt-0.5"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-slate-400">관통 성능</div>
+            <div id="s3-spec-pen" class="font-mono-code font-bold text-amber-300 mt-0.5"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-slate-400">비행 속도</div>
+            <div id="s3-spec-speed" class="font-mono-code font-bold text-emerald-300 mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 4: 4. 학습 데이터셋 (12개 지휘부) -->
+    <!-- ===================================================================== -->
+    <section id="sheet-s4" class="hidden surface-card rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-4 border-b border-slate-800">
+        <div>
+          <span class="text-xs font-mono-code text-sky-400">SHEET 4 · TRAINING DATA (12 FACILITIES)</span>
+          <h2 class="text-lg font-bold text-white mt-0.5">학습 데이터셋 (북한·중국·일본 12개 지휘부)</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            셀 값을 수정하면 K-NN 분류 모델이 즉시 재학습되며 Sheet 1의 판별 및 추천 결과에 반영됩니다.
+          </p>
+        </div>
+        <button onclick="resetTrainingData()"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 self-start sm:self-auto transition cursor-pointer">
+          기본값 복원
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 text-xs bg-slate-950/70">
+              <th class="py-3 px-3">No.</th>
+              <th class="py-3 px-3">권역</th>
+              <th class="py-3 px-3">지휘부 명칭</th>
+              <th class="py-3 px-3">지하 깊이 (m)</th>
+              <th class="py-3 px-3">방호벽 두께 (m)</th>
+              <th class="py-3 px-3">암반 강도 (1~5)</th>
+              <th class="py-3 px-3">방공망 밀도 (1~10)</th>
+              <th class="py-3 px-3">기준 매칭 미사일</th>
+            </tr>
+          </thead>
+          <tbody id="dataset-tbody" class="divide-y divide-slate-800/80">
+            <!-- JS 동적 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SHEET 5: 5. 미사일 제원표 -->
+    <!-- ===================================================================== -->
+    <section id="sheet-s5" class="hidden surface-card rounded-2xl p-5 sm:p-6">
+      <div class="pb-4 mb-4 border-b border-slate-800">
+        <span class="text-xs font-mono-code text-amber-400">SHEET 5 · MISSILE SPECIFICATION TABLE</span>
+        <h2 class="text-lg font-bold text-white mt-0.5">탄도미사일 7종 제원표</h2>
+        <p class="text-xs text-slate-400 mt-1">
+          제공된 파일명 기준 7종 미사일 제원 요약표입니다. (실측 제원 업데이트 시 MISSILE_DB 값만 갱신 가능)
+        </p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 text-xs bg-slate-950/70">
+              <th class="py-3 px-3">미사일 명칭 (파일명 기준)</th>
+              <th class="py-3 px-3">운용 분류</th>
+              <th class="py-3 px-3">최대 사거리</th>
+              <th class="py-3 px-3">탄두 사양</th>
+              <th class="py-3 px-3">관통 성능</th>
+              <th class="py-3 px-3">종말 속도</th>
+              <th class="py-3 px-3">3D 모델 열람</th>
+            </tr>
+          </thead>
+          <tbody id="spec-table-tbody" class="divide-y divide-slate-800/80">
+            <!-- JS 동적 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 7종 탄도미사일 제원 데이터베이스 (요청 파일명 기준)
+    // =========================================================================
+    const MISSILE_DB = {
+      'Hycore (2)': {
+        id: 'Hycore (2)',
+        name: 'Hycore (2)',
+        role: '극초음속 순항·활공 유도미사일',
+        range: '1,000+ km',
+        warhead: '고밀도 관통탄두',
+        penetration: '콘크리트 6.5m',
+        speed: 'Mach 6.2+',
+        visualNote: '은백색 쐐기형(Wedge) 극초음속 활공 노즈와 하부 다크 인테이크, 중앙 스트레이크 핀, 건메탈 동체 및 선명한 주황색 종방향 스트라이프·후미 4장 날개 구조를 반영했습니다.',
+        rationale: '극초음속 활공 및 변칙 기동으로 고밀도 방공망(Lv.8~10)을 돌파하여 주요 지휘·통제 시설을 정밀 타격합니다.'
+      },
+      'Hyunmoo44': {
+        id: 'Hyunmoo44',
+        name: 'Hyunmoo44',
+        role: '잠수함발사 초고위력 탄도미사일',
+        range: '800+ km',
+        warhead: '2,000+ kg 관통탄',
+        penetration: '콘크리트 14.5m',
+        speed: 'Mach 8.5+',
+        visualNote: '세장비가 긴 올리브 드래브 원통형 동체, 전·후방 황색 띠 2줄, 은색 패널 분할 링, 후방 노즐 캡 및 4장의 절단형 꼬리날개를 반영했습니다.',
+        rationale: '초고심도(120m 이상) 암반 지휘부 및 13m급 초후판 방호벽을 수직 관통하여 파괴하는 데 적합합니다.'
+      },
+      'Hyunmoo4 (2)': {
+        id: 'Hyunmoo4 (2)',
+        name: 'Hyunmoo4 (2)',
+        role: '고위력 지대지 벙커버스터 탄도탄',
+        range: '800 km',
+        warhead: '2,000 kg 관통탄',
+        penetration: '콘크리트 11.5m',
+        speed: 'Mach 8.0+',
+        visualNote: '올리브 드래브 중량형 원통 동체, 원뿔형 고관통 탄두, 전·후방 2개의 황색 띠와 패널 분할선, 4장의 사다리꼴 안정익을 반영했습니다.',
+        rationale: '초고중량 탄두의 수직 낙하 운동에너지로 심부 암반 하부 100m급 핵심 수뇌부 벙커를 관통·붕괴시킵니다.'
+      },
+      'Hyunmoo2b (2)': {
+        id: 'Hyunmoo2b (2)',
+        name: 'Hyunmoo2b (2)',
+        role: '전술·작전급 단거리 탄도미사일',
+        range: '500 km',
+        warhead: '1,000 kg 관통·고폭',
+        penetration: '콘크리트 5.5m',
+        speed: 'Mach 6.5+',
+        visualNote: '올리브 드래브 단거리 탄도탄 동체, 날카로운 원뿔 탄두, 2줄 황색 띠 및 후방으로 뻗은 4장의 사다리꼴 꼬리날개를 반영했습니다.',
+        rationale: '중심층(40~65m급) 별장·예비 지휘소 및 군단급 지하 지휘부를 정밀 타격하기에 적합합니다.'
+      },
+      'KTSSM': {
+        id: 'KTSSM',
+        name: 'KTSSM',
+        role: '전술지대지유도무기 (갱도·천층 파괴용)',
+        range: '180+ km',
+        warhead: '열압력·지중관통탄',
+        penetration: '콘크리트 3.2m',
+        speed: 'Mach 4.5+',
+        visualNote: '황동·청동 광택 원뿔 탄두(상단 베이지 띠 및 유도 돌기), 무광 백색 동체(측면 해치·분할선), 황동색 후미 및 4개 꼬리날개를 반영했습니다.',
+        rationale: '천층(35m 이하) 산악 갱도형 군단 지휘부 및 도심 지하 위기관리시설을 신속 타격하는 데 적합합니다.'
+      },
+      'Cruiser_GeobukseonII_Hyunmoo2c': {
+        id: 'Cruiser_GeobukseonII_Hyunmoo2c',
+        name: 'Cruiser_GeobukseonII_Hyunmoo2c',
+        role: '사거리 연장형 정밀 탄도미사일',
+        range: '800 km',
+        warhead: '500 kg 정밀관통탄',
+        penetration: '콘크리트 6.0m',
+        speed: 'Mach 7.0+',
+        visualNote: '올리브 드래브 연장형 동체, 전·후방 황색 띠, 은색 패널 라인 및 후방 사다리꼴 꼬리날개 구조를 반영했습니다.',
+        rationale: '중·장거리 전구 작전지휘소 및 방면총감부급 지하 시설에 대한 정밀 타격에 적합합니다.'
+      },
+      'Destroyer_Ocean8200_Hyunmoo4S': {
+        id: 'Destroyer_Ocean8200_Hyunmoo4S',
+        name: 'Destroyer_Ocean8200_Hyunmoo4S',
+        role: '함대지 초고위력 탄도미사일',
+        range: '800+ km',
+        warhead: '2,000 kg급 관통탄',
+        penetration: '콘크리트 12.0m',
+        speed: 'Mach 8.2+',
+        visualNote: '해상 발사체계 대응형 올리브 드래브 고세장비 동체, 이중 황색 띠, 은색 패널 분할선 및 4개 꼬리날개를 반영했습니다.',
+        rationale: '해상 화력 투사를 통해 심부 방호벽(8m급 이상) 및 국가 지휘시설을 고위력으로 타격합니다.'
+      }
+    };
+
+    const MISSILE_ORDER = [
+      'Hycore (2)',
+      'Hyunmoo44',
+      'Hyunmoo4 (2)',
+      'Hyunmoo2b (2)',
+      'KTSSM',
+      'Cruiser_GeobukseonII_Hyunmoo2c',
+      'Destroyer_Ocean8200_Hyunmoo4S'
+    ];
+
+    // =========================================================================
+    // 2. 12개 학습용 지휘부 데이터셋 (북한 4, 중국 4, 일본 4)
+    // =========================================================================
+    const DEFAULT_BUNKERS = [
+      { id: 1, country: '북한', category: '최고 수뇌부 지휘구역', name: '주석궁', depth: 110, wall: 9.0, rock: 5, airDefense: 10, missile: 'Hyunmoo4 (2)', desc: '심부 화강암 암반 하부 110m급 및 9m급 초후판 방호벽 지휘구역 제원' },
+      { id: 2, country: '북한', category: '수뇌부 전용 관저', name: '김정은 주거공간', depth: 85, wall: 6.5, rock: 5, airDefense: 9, missile: 'Hyunmoo4 (2)', desc: '핵심 통치구역 지하 85m급 화강암 암반 직결 전용 벙커 제원' },
+      { id: 3, country: '북한', category: '수뇌부 지방 특각', name: '김정은 별장', depth: 45, wall: 3.8, rock: 3, airDefense: 7, missile: 'Hyunmoo2b (2)', desc: '해안·산악 구릉 하부 45m급 중방호 콘크리트 특각 시설 제원' },
+      { id: 4, country: '북한', category: '전구·야전 지휘소', name: '그 외 북한 군단 지휘부', depth: 35, wall: 3.0, rock: 3, airDefense: 5, missile: 'KTSSM', desc: '산악 갱도형 전방 군단 작전지휘소 및 통신벙커 제원' },
+
+      { id: 5, country: '중국', category: '중앙군사위 연합지휘부', name: '중국 지휘부', depth: 140, wall: 13.0, rock: 5, airDefense: 10, missile: 'Hyunmoo44', desc: '화강암 산악 지형 하부 140m급 극초심도 국가 연합작전지휘센터 제원' },
+      { id: 6, country: '중국', category: '최고지도부 관저', name: '시진핑 주거공간', depth: 95, wall: 8.0, rock: 4, airDefense: 10, missile: 'Destroyer_Ocean8200_Hyunmoo4S', desc: '도심 핵심구역 지하 다층 방호벽(8m급) 및 고속 대피터널 제원' },
+      { id: 7, country: '중국', category: '지도부 예비지휘시설', name: '시진핑 개인시설', depth: 60, wall: 4.8, rock: 4, airDefense: 8, missile: 'Cruiser_GeobukseonII_Hyunmoo2c', desc: '구릉 암반·콘크리트 복합 휴양 및 예비 지휘통제시설 제원' },
+      { id: 8, country: '중국', category: '전구·집단군 지휘소', name: '그 외 중국 군단 지휘부', depth: 40, wall: 3.5, rock: 3, airDefense: 7, missile: 'Hyunmoo2b (2)', desc: '전구·집단군급 강화콘크리트 지하 작전지휘소 제원' },
+
+      { id: 9, country: '일본', category: '방위성 중앙지휘소', name: '일본 지휘부', depth: 32, wall: 3.2, rock: 3, airDefense: 9, missile: 'Hycore (2)', desc: '도심 방위성 하부 내진·EMP 방호 중앙지휘소 및 고밀도 방공망 제원' },
+      { id: 10, country: '일본', category: '정부 위기관리센터', name: '일본 총리 시설', depth: 16, wall: 2.0, rock: 2, airDefense: 8, missile: 'Hycore (2)', desc: '도심 내진 강화콘크리트 지하 위기관리센터 제원' },
+      { id: 11, country: '일본', category: '총리 공저 대피구역', name: '일본 총리 주거시설', depth: 10, wall: 1.4, rock: 1, airDefense: 6, missile: 'KTSSM', desc: '도심 주거시설 하부 천층 방호 대피·통신 구역 제원' },
+      { id: 12, country: '일본', category: '자위대 방면총감부', name: '그 외 일본 군단 지휘부', depth: 22, wall: 2.4, rock: 2, airDefense: 6, missile: 'Cruiser_GeobukseonII_Hyunmoo2c', desc: '방면총감부 및 사단급 지하 작전지휘시설 제원' }
+    ];
+
+    let bunkers = JSON.parse(JSON.stringify(DEFAULT_BUNKERS));
+    let trainingSamples = [];
+    let featureStats = {};
+    let currentTarget = { depth: 115, wall: 8.5, rock: 5, airDefense: 9 };
+    let aiRecommendedMissileId = 'Hyunmoo4 (2)';
+    let catalogPreviewMissileId = 'Hyunmoo4 (2)';
+    let activeSheet = 's1';
+    let missileAutoRotate = true;
+
+    // =========================================================================
+    // 3. 머신러닝 모델 (Z-Score 표준화 + 가중 K-NN 분류기, K=5)
+    // =========================================================================
+    function trainKNNModel() {
+      trainingSamples = [];
+      const perturbations = [
+        { d: 0, w: 0 },
+        { d: -3, w: -0.3 },
+        { d: 3, w: 0.3 },
+        { d: -2, w: 0.2 },
+        { d: 2, w: -0.2 }
+      ];
+
+      bunkers.forEach(b => {
+        perturbations.forEach(p => {
+          trainingSamples.push({
+            bunkerId: b.id,
+            depth: Math.max(5, b.depth + p.d),
+            wall: Math.max(0.5, b.wall + p.w),
+            rock: b.rock,
+            airDefense: b.airDefense
+          });
+        });
+      });
+
+      ['depth', 'wall', 'rock', 'airDefense'].forEach(key => {
+        const arr = trainingSamples.map(s => s[key]);
+        const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+        const std = Math.sqrt(arr.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / arr.length) || 1;
+        featureStats[key] = { mean, std };
+      });
+    }
+
+    function standardize(sample) {
+      return {
+        depth: (sample.depth - featureStats.depth.mean) / featureStats.depth.std,
+        wall: (sample.wall - featureStats.wall.mean) / featureStats.wall.std,
+        rock: (sample.rock - featureStats.rock.mean) / featureStats.rock.std,
+        airDefense: (sample.airDefense - featureStats.airDefense.mean) / featureStats.airDefense.std
+      };
+    }
+
+    function predictBunker(input) {
+      const zInput = standardize(input);
+      const weights = { depth: 1.5, wall: 1.4, rock: 1.1, airDefense: 0.9 };
+
+      const neighbors = trainingSamples.map(s => {
+        const zs = standardize(s);
+        const dist = Math.sqrt(
+          weights.depth * Math.pow(zInput.depth - zs.depth, 2) +
+          weights.wall * Math.pow(zInput.wall - zs.wall, 2) +
+          weights.rock * Math.pow(zInput.rock - zs.rock, 2) +
+          weights.airDefense * Math.pow(zInput.airDefense - zs.airDefense, 2)
+        );
+        return { bunkerId: s.bunkerId, dist };
+      }).sort((a, b) => a.dist - b.dist).slice(0, 5);
+
+      const scoreMap = {};
+      let totalWeight = 0;
+      neighbors.forEach(n => {
+        const w = 1 / (n.dist + 0.08);
+        scoreMap[n.bunkerId] = (scoreMap[n.bunkerId] || 0) + w;
+        totalWeight += w;
+      });
+
+      return Object.entries(scoreMap)
+        .map(([id, score]) => ({
+          bunker: bunkers.find(b => b.id === Number(id)),
+          probability: (score / totalWeight) * 100
+        }))
+        .sort((a, b) => b.probability - a.probability);
+    }
+
+    // AI 단독 미사일 선정 로직 (외부 오버라이드 없이 항상 AI 로직으로만 결정)
+    function computeAIRecommendedMissile(bunker, input) {
+      if (input.depth >= 120 || input.wall >= 11.5) return MISSILE_DB['Hyunmoo44'];
+      if (input.depth >= 90 && input.wall >= 7.5 && bunker.country === '중국') {
+        return MISSILE_DB['Destroyer_Ocean8200_Hyunmoo4S'];
+      }
+      if (input.depth >= 75 || input.wall >= 6.0) return MISSILE_DB['Hyunmoo4 (2)'];
+      if (input.airDefense >= 8 && input.depth <= 40) return MISSILE_DB['Hycore (2)'];
+      if (input.depth <= 25 && input.wall <= 2.5) return MISSILE_DB['KTSSM'];
+      return MISSILE_DB[bunker.missile] || MISSILE_DB['Hyunmoo2b (2)'];
+    }
+
+    // =========================================================================
+    // 4. 입력 동기화 및 ML 분류 + AI 단독 추천 실행
+    // =========================================================================
+    function syncParam(key, rawVal) {
+      if (key === 'depth') {
+        const v = Math.max(5, Math.min(150, Number(rawVal) || 5));
+        document.getElementById('input-depth').value = v;
+        document.getElementById('range-depth').value = v;
+      } else if (key === 'wall') {
+        const v = Math.max(0.5, Math.min(15, Number(rawVal) || 0.5));
+        document.getElementById('input-wall').value = v;
+        document.getElementById('range-wall').value = v;
+      }
+      runAnalysis(false);
+    }
+
+    function syncRock(val) {
+      const names = {
+        1: 'Lv.1 · 일반 토사층',
+        2: 'Lv.2 · 점토·사력층',
+        3: 'Lv.3 · 퇴적·풍화암',
+        4: 'Lv.4 · 경암·편마암',
+        5: 'Lv.5 · 심부 화강암'
+      };
+      document.getElementById('label-rock').textContent = names[val] || `Lv.${val}`;
+      runAnalysis(false);
+    }
+
+    function syncAd(val) {
+      const desc = val >= 8 ? '다층 요격망' : val >= 5 ? '표준 방공망' : '국지 방공망';
+      document.getElementById('label-ad').textContent = `${val} / 10 (${desc})`;
+      runAnalysis(false);
+    }
+
+    function applyPreset(code) {
+      const presets = {
+        unknown_1: { depth: 115, wall: 8.5, rock: 5, ad: 9 },
+        unknown_2: { depth: 145, wall: 13.5, rock: 5, ad: 10 },
+        unknown_3: { depth: 18, wall: 2.2, rock: 2, ad: 8 }
+      };
+
+      let target = presets[code];
+      if (!target && code.startsWith('fac_')) {
+        const id = Number(code.replace('fac_', ''));
+        const f = bunkers.find(b => b.id === id);
+        if (f) target = { depth: f.depth, wall: f.wall, rock: f.rock, ad: f.airDefense };
+      }
+      if (!target) return;
+
+      document.getElementById('input-depth').value = target.depth;
+      document.getElementById('range-depth').value = target.depth;
+      document.getElementById('input-wall').value = target.wall;
+      document.getElementById('range-wall').value = target.wall;
+      document.getElementById('range-rock').value = target.rock;
+      document.getElementById('range-ad').value = target.ad;
+      syncRock(target.rock);
+      syncAd(target.ad);
+      runAnalysis(true);
+    }
+
+    function runAnalysis(notify = false) {
+      const depth = Number(document.getElementById('input-depth').value) || 50;
+      const wall = Number(document.getElementById('input-wall').value) || 3.0;
+      const rock = Number(document.getElementById('range-rock').value) || 3;
+      const airDefense = Number(document.getElementById('range-ad').value) || 5;
+
+      currentTarget = { depth, wall, rock, airDefense };
+
+      const ranked = predictBunker(currentTarget);
+      const top1 = ranked[0];
+      const bunker = top1.bunker;
+      const missile = computeAIRecommendedMissile(bunker, currentTarget);
+      aiRecommendedMissileId = missile.id;
+
+      // 권역 배지
+      const cBadge = document.getElementById('res-country-badge');
+      cBadge.textContent = `${bunker.country} 권역`;
+      if (bunker.country === '북한') {
+        cBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      } else if (bunker.country === '중국') {
+        cBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      } else {
+        cBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+      }
+
+      document.getElementById('res-confidence').textContent = `${top1.probability.toFixed(1)}%`;
+      document.getElementById('res-category-tag').textContent = bunker.category;
+      document.getElementById('res-facility-title').textContent = bunker.name;
+      document.getElementById('res-facility-desc').textContent =
+        `${bunker.desc} (기준 제원: 깊이 ${bunker.depth}m, 방호벽 ${bunker.wall}m)`;
+
+      // Top-3 렌더링
+      const top3El = document.getElementById('top3-container');
+      top3El.innerHTML = '';
+      ranked.slice(0, 3).forEach((item, idx) => {
+        const barColor = idx === 0 ? 'bg-sky-400' : idx === 1 ? 'bg-slate-400' : 'bg-slate-600';
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-200 truncate pr-2">${idx + 1}. [${item.bunker.country}] ${item.bunker.name}</span>
+            <span class="font-mono-code text-sky-300 shrink-0">${item.probability.toFixed(1)}%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+            <div class="${barColor} h-full rounded-full transition-all duration-300" style="width:${Math.min(100, item.probability)}%"></div>
+          </div>
+        `;
+        top3El.appendChild(row);
+      });
+
+      // AI 단독 추천 미사일 UI 반영
+      document.getElementById('title-missile-3d').textContent = `AI 추천 탄도미사일: ${missile.name}`;
+      document.getElementById('badge-missile-code').textContent = missile.name;
+      document.getElementById('res-missile-name').textContent = missile.name;
+      document.getElementById('res-missile-role').textContent = missile.role;
+      document.getElementById('res-missile-rationale').textContent = missile.rationale;
+      document.getElementById('spec-range').textContent = missile.range;
+      document.getElementById('spec-warhead').textContent = missile.warhead;
+      document.getElementById('spec-pen').textContent = missile.penetration;
+      document.getElementById('spec-speed').textContent = missile.speed;
+
+      const penBadge = document.getElementById('res-pen-status');
+      if (currentTarget.depth >= 120) {
+        penBadge.textContent = '초고심도 수직 관통';
+        penBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      } else {
+        penBadge.textContent = '관통 타격 적합';
+        penBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      }
+
+      // 지휘부 & 시트2 메트릭 업데이트
+      const rockShort = { 1: '일반 토사층', 2: '점토·사력층', 3: '퇴적·풍화암층', 4: '경암·편마암층', 5: '심부 화강암층' };
+      const rockFull = { 1: 'Lv.1 · 일반 토사', 2: 'Lv.2 · 점토·사력', 3: 'Lv.3 · 퇴적·풍화암', 4: 'Lv.4 · 경암·편마암', 5: 'Lv.5 · 심부 화강암' };
+      document.getElementById('badge-bunker-3d').textContent = `깊이 ${depth}m · 벽 ${wall.toFixed(1)}m`;
+      document.getElementById('badge-rock-layer').textContent = rockShort[rock];
+      document.getElementById('s2-bunker-badge').textContent = `깊이 ${depth}m · 벽 ${wall.toFixed(1)}m`;
+      document.getElementById('s2-val-depth').textContent = `${depth} m`;
+      document.getElementById('s2-val-wall').textContent = `${wall.toFixed(1)} m`;
+      document.getElementById('s2-val-rock').textContent = rockFull[rock];
+      document.getElementById('s2-val-ad').textContent = `${airDefense} / 10`;
+
+      rebuildBunkerScene();
+      syncActiveMissileModel();
+
+      if (notify) {
+        showToast(`분류: [${bunker.country}] ${bunker.name} → AI 단독 추천 [${missile.name}]`);
+      }
+    }
+
+    function syncActiveMissileModel() {
+      const targetId = activeSheet === 's3' ? catalogPreviewMissileId : aiRecommendedMissileId;
+      rebuildMissileScene(targetId);
+      if (activeSheet === 's3') {
+        renderSheet3Detail(targetId);
+      }
+    }
+
+    // =========================================================================
+    // 5. 지휘부 3D 단면 모델 (Sheet 1 & Sheet 2 공용 캔버스 이동 마운트)
+    // =========================================================================
+    let bunkerScene, bunkerCamera, bunkerRenderer, bunkerGroup;
+    let bunkerDrag = false, bunkerPrev = { x: 0, y: 0 }, bunkerZoom = 6.2;
+
+    function initBunkerViewer() {
+      const container = document.getElementById('bunker-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const w = container.clientWidth || 420;
+      const h = container.clientHeight || 320;
+
+      bunkerScene = new THREE.Scene();
+      bunkerCamera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+      bunkerCamera.position.set(4.2, 2.8, bunkerZoom);
+      bunkerCamera.lookAt(0, -0.2, 0);
+
+      bunkerRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      bunkerRenderer.setSize(w, h);
+      bunkerRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.innerHTML = '';
+      container.appendChild(bunkerRenderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+      keyLight.position.set(5, 8, 6);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+      rimLight.position.set(-5, -3, -4);
+      bunkerScene.add(ambient, keyLight, rimLight);
+
+      bunkerGroup = new THREE.Group();
+      bunkerScene.add(bunkerGroup);
+
+      const dom = bunkerRenderer.domElement;
+      dom.addEventListener('pointerdown', e => {
+        bunkerDrag = true;
+        bunkerPrev = { x: e.clientX, y: e.clientY };
+        dom.setPointerCapture(e.pointerId);
+      });
+      dom.addEventListener('pointerup', e => {
+        bunkerDrag = false;
+        dom.releasePointerCapture(e.pointerId);
+      });
+      dom.addEventListener('pointermove', e => {
+        if (!bunkerDrag) return;
+        bunkerGroup.rotation.y += (e.clientX - bunkerPrev.x) * 0.012;
+        bunkerGroup.rotation.x = Math.max(-0.55, Math.min(0.65, bunkerGroup.rotation.x + (e.clientY - bunkerPrev.y) * 0.008));
+        bunkerPrev = { x: e.clientX, y: e.clientY };
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        bunkerZoom = Math.max(3.8, Math.min(9.5, bunkerZoom + e.deltaY * 0.004));
+        bunkerCamera.position.setLength(bunkerZoom);
+        bunkerCamera.lookAt(0, -0.2, 0);
+      }, { passive: false });
+    }
+
+    function resizeBunkerCanvas() {
+      if (!bunkerRenderer || !bunkerCamera) return;
+      const parent = bunkerRenderer.domElement.parentElement;
+      if (!parent || !parent.clientWidth || !parent.clientHeight) return;
+      bunkerRenderer.setSize(parent.clientWidth, parent.clientHeight);
+      bunkerCamera.aspect = parent.clientWidth / parent.clientHeight;
+      bunkerCamera.updateProjectionMatrix();
+    }
+
+    function rebuildBunkerScene() {
+      if (!bunkerGroup) return;
+      while (bunkerGroup.children.length) bunkerGroup.remove(bunkerGroup.children[0]);
+
+      const { depth, wall, rock, airDefense } = currentTarget;
+      const depthNorm = Math.min(1, Math.max(0.15, depth / 150));
+      const strataHeight = 1.1 + depthNorm * 2.1;
+      const wallThickness = 0.12 + (wall / 15) * 0.34;
+
+      const groundGeo = new THREE.BoxGeometry(3.4, 0.18, 2.8);
+      const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 }));
+      ground.position.y = 1.45;
+      bunkerGroup.add(ground);
+
+      const hqBuild = new THREE.Mesh(
+        new THREE.BoxGeometry(1.35, 0.36, 0.95),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.25, roughness: 0.55 })
+      );
+      hqBuild.position.set(-0.45, 1.72, -0.2);
+      bunkerGroup.add(hqBuild);
+
+      const tower = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.05, 0.45, 8),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8 })
+      );
+      tower.position.set(0.05, 2.08, -0.2);
+      bunkerGroup.add(tower);
+
+      const rockColors = { 1: 0x94a3b8, 2: 0xd97706, 3: 0xf59e0b, 4: 0x0ea5e9, 5: 0x38bdf8 };
+      const strataGeo = new THREE.BoxGeometry(3.2, strataHeight, 2.6);
+      const strata = new THREE.Mesh(
+        strataGeo,
+        new THREE.MeshStandardMaterial({ color: rockColors[rock] || 0x38bdf8, transparent: true, opacity: 0.14, depthWrite: false })
+      );
+      strata.position.y = 1.36 - strataHeight / 2;
+      bunkerGroup.add(strata);
+
+      const strataWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(strataGeo),
+        new THREE.LineBasicMaterial({ color: 0x334155 })
+      );
+      strataWire.position.copy(strata.position);
+      bunkerGroup.add(strataWire);
+
+      const shaftLen = Math.max(0.4, strataHeight - 0.35);
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.15, shaftLen, 16),
+        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.55, roughness: 0.4 })
+      );
+      shaft.position.set(-0.68, 1.36 - shaftLen / 2, 0);
+      bunkerGroup.add(shaft);
+
+      const bunkerY = 1.36 - strataHeight + 0.42;
+      const outerGeo = new THREE.BoxGeometry(2.0 + wallThickness, 0.72 + wallThickness, 1.65 + wallThickness);
+      const outerShell = new THREE.Mesh(
+        outerGeo,
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.42, roughness: 0.65 })
+      );
+      outerShell.position.set(0.12, bunkerY, 0);
+      bunkerGroup.add(outerShell);
+
+      const outerEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(outerGeo),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+      );
+      outerEdges.position.copy(outerShell.position);
+      bunkerGroup.add(outerEdges);
+
+      const core = new THREE.Mesh(
+        new THREE.BoxGeometry(1.45, 0.42, 1.1),
+        new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.65 })
+      );
+      core.position.set(0.12, bunkerY, 0);
+      bunkerGroup.add(core);
+
+      const domeRadius = 0.85 + (airDefense / 10) * 0.95;
+      const domeGeo = new THREE.SphereGeometry(domeRadius, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+      const dome = new THREE.Mesh(
+        domeGeo,
+        new THREE.MeshBasicMaterial({ color: airDefense >= 8 ? 0xf43f5e : 0xf59e0b, wireframe: true, transparent: true, opacity: 0.25 })
+      );
+      dome.position.set(0, 1.54, 0);
+      bunkerGroup.add(dome);
+    }
+
+    // =========================================================================
+    // 6. 고정밀 7종 탄도미사일 3D 모델 (Sheet 1 & Sheet 3 공용 캔버스 이동 마운트)
+    // =========================================================================
+    let missileScene, missileCamera, missileRenderer, missileGroup;
+    let missileDrag = false, missilePrev = { x: 0, y: 0 }, missileZoom = 5.3;
+
+    function initMissileViewer() {
+      const container = document.getElementById('missile-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const w = container.clientWidth || 420;
+      const h = container.clientHeight || 320;
+
+      missileScene = new THREE.Scene();
+      missileCamera = new THREE.PerspectiveCamera(35, w / h, 0.1, 100);
+      missileCamera.position.set(0, 0.35, missileZoom);
+      missileCamera.lookAt(0, 0, 0);
+
+      missileRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      missileRenderer.setSize(w, h);
+      missileRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.innerHTML = '';
+      container.appendChild(missileRenderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.68);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+      keyLight.position.set(5, 7, 6);
+      const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+      fillLight.position.set(-6, 2, 4);
+      const rimLight = new THREE.DirectionalLight(0xfbbf24, 0.45);
+      rimLight.position.set(0, -5, -5);
+      missileScene.add(ambient, keyLight, fillLight, rimLight);
+
+      const pedestal = new THREE.Mesh(
+        new THREE.RingGeometry(1.3, 1.36, 48),
+        new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide })
+      );
+      pedestal.rotation.x = Math.PI / 2;
+      pedestal.position.y = -1.78;
+      missileScene.add(pedestal);
+
+      missileGroup = new THREE.Group();
+      missileScene.add(missileGroup);
+
+      const dom = missileRenderer.domElement;
+      dom.addEventListener('pointerdown', e => {
+        missileDrag = true;
+        missilePrev = { x: e.clientX, y: e.clientY };
+        dom.setPointerCapture(e.pointerId);
+      });
+      dom.addEventListener('pointerup', e => {
+        missileDrag = false;
+        dom.releasePointerCapture(e.pointerId);
+      });
+      dom.addEventListener('pointermove', e => {
+        if (!missileDrag) return;
+        missileGroup.rotation.y += (e.clientX - missilePrev.x) * 0.014;
+        missileGroup.rotation.x = Math.max(-1.1, Math.min(1.1, missileGroup.rotation.x + (e.clientY - missilePrev.y) * 0.012));
+        missilePrev = { x: e.clientX, y: e.clientY };
+      });
+      dom.addEventListener('wheel', e => {
+        e.preventDefault();
+        missileZoom = Math.max(3.2, Math.min(8.5, missileZoom + e.deltaY * 0.004));
+        missileCamera.position.setLength(missileZoom);
+        missileCamera.lookAt(0, 0, 0);
+      }, { passive: false });
+    }
+
+    function resizeMissileCanvas() {
+      if (!missileRenderer || !missileCamera) return;
+      const parent = missileRenderer.domElement.parentElement;
+      if (!parent || !parent.clientWidth || !parent.clientHeight) return;
+      missileRenderer.setSize(parent.clientWidth, parent.clientHeight);
+      missileCamera.aspect = parent.clientWidth / parent.clientHeight;
+      missileCamera.updateProjectionMatrix();
+    }
+
+    function createTrapezoidFin(rootChord, tipChord, span, sweep, thickness, material) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.lineTo(span, -sweep);
+      shape.lineTo(span, -sweep - tipChord);
+      shape.lineTo(0, -rootChord);
+      shape.closePath();
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: thickness,
+        bevelEnabled: true,
+        bevelThickness: thickness * 0.25,
+        bevelSize: thickness * 0.25,
+        bevelSegments: 2
+      });
+      geo.translate(0, 0, -thickness / 2);
+      return new THREE.Mesh(geo, material);
+    }
+
+    function rebuildMissileScene(missileId) {
+      if (!missileGroup) return;
+      while (missileGroup.children.length) missileGroup.remove(missileGroup.children[0]);
+
+      const holder = new THREE.Group();
+
+      const olive4 = new THREE.MeshStandardMaterial({ color: 0x4b5842, metalness: 0.34, roughness: 0.42 });
+      const olive2 = new THREE.MeshStandardMaterial({ color: 0x47543e, metalness: 0.30, roughness: 0.46 });
+      const yellowBand = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.25, roughness: 0.34 });
+      const seamSilver = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.72, roughness: 0.28 });
+      const darkFin = new THREE.MeshStandardMaterial({ color: 0x343f2f, metalness: 0.4, roughness: 0.44 });
+
+      const hgvSilver = new THREE.MeshStandardMaterial({ color: 0xe5ebf2, metalness: 0.68, roughness: 0.22 });
+      const hgvIntake = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.28 });
+      const gunmetal = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.26 });
+      const brightOrange = new THREE.MeshStandardMaterial({ color: 0xea580c, metalness: 0.22, roughness: 0.36 });
+      const blueAccent = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.45, roughness: 0.35 });
+      const tanEdge = new THREE.MeshStandardMaterial({ color: 0x9a8458, metalness: 0.58, roughness: 0.34 });
+
+      const brassGold = new THREE.MeshStandardMaterial({ color: 0x9c8549, metalness: 0.8, roughness: 0.26 });
+      const tanStripe = new THREE.MeshStandardMaterial({ color: 0xd6b49c, metalness: 0.2, roughness: 0.44 });
+      const matteWhite = new THREE.MeshStandardMaterial({ color: 0xe8eaed, metalness: 0.15, roughness: 0.48 });
+      const darkRivet = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.52, roughness: 0.38 });
+
+      if (missileId === 'Hycore (2)') {
+        // 후방 2단 부스터 + 오렌지 스트라이프 + 블루 스트레이크 액센트
+        const booster = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.25, 0.94, 32), gunmetal);
+        booster.position.y = -1.32;
+        holder.add(booster);
+
+        const bStripe = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.88, 0.51), brightOrange);
+        bStripe.position.y = -1.32;
+        holder.add(bStripe);
+
+        const bRing = new THREE.Mesh(new THREE.CylinderGeometry(0.252, 0.252, 0.024, 32), darkRivet);
+        bRing.position.y = -1.04;
+        holder.add(bRing);
+
+        // 후방 4장 꼬리날개 + 블루 제어탭
+        for (let i = 0; i < 4; i++) {
+          const fin = createTrapezoidFin(0.42, 0.14, 0.26, 0.22, 0.022, tanEdge);
+          const angle = (Math.PI / 2) * i + Math.PI / 4;
+          fin.position.set(Math.cos(angle) * 0.23, -1.08, Math.sin(angle) * 0.23);
+          fin.rotation.y = -angle;
+          holder.add(fin);
+
+          const tab = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.02), blueAccent);
+          tab.position.set(Math.cos(angle) * 0.26, -1.24, Math.sin(angle) * 0.26);
+          tab.rotation.y = -angle;
+          holder.add(tab);
+        }
+
+        const interstage = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.245, 0.24, 32), hgvSilver);
+        interstage.position.y = -0.74;
+        holder.add(interstage);
+
+        const mainStage = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 1.15, 32), gunmetal);
+        mainStage.position.y = -0.05;
+        holder.add(mainStage);
+
+        const mStripe = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.10, 0.415), brightOrange);
+        mStripe.position.y = -0.05;
+        holder.add(mStripe);
+
+        const neckCone = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.20, 0.34, 32), hgvSilver);
+        neckCone.position.y = 0.69;
+        holder.add(neckCone);
+
+        for (let i = 0; i < 4; i++) {
+          const canard = createTrapezoidFin(0.22, 0.06, 0.14, 0.14, 0.016, tanEdge);
+          const angle = (Math.PI / 2) * i + Math.PI / 4;
+          canard.position.set(Math.cos(angle) * 0.16, 0.82, Math.sin(angle) * 0.16);
+          canard.rotation.y = -angle;
+          holder.add(canard);
+        }
+
+        const noseBody = new THREE.Mesh(new THREE.ConeGeometry(0.175, 1.42, 6), hgvSilver);
+        noseBody.scale.set(1.2, 1.0, 0.7);
+        noseBody.position.y = 1.56;
+        holder.add(noseBody);
+
+        const chinIntake = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.94, 0.11), hgvIntake);
+        chinIntake.position.set(0, 1.25, -0.09);
+        chinIntake.rotation.x = 0.08;
+        holder.add(chinIntake);
+
+      } else if (missileId === 'KTSSM') {
+        const aftSection = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.42, 32), brassGold);
+        aftSection.position.y = -1.25;
+        holder.add(aftSection);
+
+        const mainBody = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 1.55, 32), matteWhite);
+        mainBody.position.y = -0.27;
+        holder.add(mainBody);
+
+        [-0.75, 0.15].forEach(yPos => {
+          const seam = new THREE.Mesh(new THREE.CylinderGeometry(0.272, 0.272, 0.015, 32), darkRivet);
+          seam.position.y = yPos;
+          holder.add(seam);
+        });
+
+        const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.03), seamSilver);
+        hatch.position.set(0, -0.25, 0.265);
+        holder.add(hatch);
+
+        const noseCone = new THREE.Mesh(new THREE.ConeGeometry(0.27, 1.14, 32), brassGold);
+        noseCone.position.y = 1.07;
+        holder.add(noseCone);
+
+        const warheadBand = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.148, 0.09, 32), tanStripe);
+        warheadBand.position.y = 1.05;
+        holder.add(warheadBand);
+
+        for (let i = 0; i < 2; i++) {
+          const lug = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.05), brassGold);
+          lug.position.set(i === 0 ? 0.26 : -0.26, 0.65, 0);
+          holder.add(lug);
+        }
+
+        for (let i = 0; i < 4; i++) {
+          const fin = createTrapezoidFin(0.46, 0.22, 0.27, 0.18, 0.024, brassGold);
+          const angle = (Math.PI / 2) * i + Math.PI / 4;
+          fin.position.set(Math.cos(angle) * 0.26, -1.02, Math.sin(angle) * 0.26);
+          fin.rotation.y = -angle;
+          holder.add(fin);
+        }
+
+      } else if (missileId === 'Hyunmoo2b (2)' || missileId === 'Cruiser_GeobukseonII_Hyunmoo2c') {
+        const is2C = missileId === 'Cruiser_GeobukseonII_Hyunmoo2c';
+        const radius = 0.245;
+        const bodyLen = is2C ? 1.96 : 1.78;
+        const noseLen = 1.18;
+
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.9, radius, bodyLen, 32), olive2);
+        body.position.y = -0.35;
+        holder.add(body);
+
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.9, noseLen, 32), olive2);
+        nose.position.y = -0.35 + bodyLen / 2 + noseLen / 2;
+        holder.add(nose);
+
+        const yBand1 = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.915, radius * 0.922, 0.095, 32), yellowBand);
+        yBand1.position.y = -0.35 + bodyLen / 2 - 0.06;
+        holder.add(yBand1);
+
+        const yBand2 = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.995, radius * 1.002, 0.11, 32), yellowBand);
+        yBand2.position.y = -0.35 - bodyLen / 2 + 0.44;
+        holder.add(yBand2);
+
+        [-0.35, 0.15].forEach(offset => {
+          const seam = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.96, radius * 0.96, 0.012, 32), seamSilver);
+          seam.position.y = offset;
+          holder.add(seam);
+        });
+
+        for (let i = 0; i < 4; i++) {
+          const fin = createTrapezoidFin(0.46, 0.24, 0.29, 0.16, 0.022, darkFin);
+          const angle = (Math.PI / 2) * i + Math.PI / 4;
+          fin.position.set(Math.cos(angle) * (radius * 0.97), -0.35 - bodyLen / 2 + 0.36, Math.sin(angle) * (radius * 0.97));
+          fin.rotation.y = -angle;
+          holder.add(fin);
+        }
+
+      } else {
+        // Hyunmoo44, Hyunmoo4 (2), Destroyer_Ocean8200_Hyunmoo4S
+        const radius = missileId === 'Hyunmoo44' ? 0.215 : 0.23;
+        const bodyLen = missileId === 'Destroyer_Ocean8200_Hyunmoo4S' ? 2.12 : 2.26;
+        const noseLen = 1.24;
+
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.93, radius, bodyLen, 32), olive4);
+        body.position.y = -0.38;
+        holder.add(body);
+
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.93, noseLen, 32), olive4);
+        nose.position.y = -0.38 + bodyLen / 2 + noseLen / 2;
+        holder.add(nose);
+
+        const aftCap = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.72, radius * 0.88, 0.14, 32), darkFin);
+        aftCap.position.y = -0.38 - bodyLen / 2 - 0.07;
+        holder.add(aftCap);
+
+        const yBand1 = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.94, radius * 0.945, 0.095, 32), yellowBand);
+        yBand1.position.y = -0.38 + bodyLen / 2 - 0.08;
+        holder.add(yBand1);
+
+        const yBand2 = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.998, radius * 1.004, 0.11, 32), yellowBand);
+        yBand2.position.y = -0.38 - bodyLen / 2 + 0.48;
+        holder.add(yBand2);
+
+        [-1.12, -0.58, 0.02, 1.18].forEach(yRing => {
+          const rRatio = yRing > 0.75 ? 0.62 : 0.975;
+          const seam = new THREE.Mesh(
+            new THREE.CylinderGeometry(radius * rRatio, radius * rRatio, 0.012, 32),
+            seamSilver
+          );
+          seam.position.y = yRing;
+          holder.add(seam);
+        });
+
+        for (let i = 0; i < 4; i++) {
+          const fin = createTrapezoidFin(0.42, 0.16, 0.25, 0.21, 0.02, darkFin);
+          const angle = (Math.PI / 2) * i + Math.PI / 4;
+          fin.position.set(Math.cos(angle) * (radius * 0.97), -0.38 - bodyLen / 2 + 0.42, Math.sin(angle) * (radius * 0.97));
+          fin.rotation.y = -angle;
+          holder.add(fin);
+        }
+      }
+
+      holder.rotation.z = -0.46;
+      missileGroup.add(holder);
+    }
+
+    function toggleMissileAutoRotate() {
+      missileAutoRotate = !missileAutoRotate;
+      document.getElementById('btn-autorotate').textContent = `자동회전: ${missileAutoRotate ? 'ON' : 'OFF'}`;
+    }
+
+    function animateAll3D() {
+      requestAnimationFrame(animateAll3D);
+
+      if (bunkerGroup && !bunkerDrag) {
+        bunkerGroup.rotation.y += 0.0035;
+      }
+      if (missileGroup && !missileDrag && missileAutoRotate) {
+        missileGroup.rotation.y += 0.008;
+      }
+
+      if (bunkerRenderer && bunkerScene && bunkerCamera) {
+        bunkerRenderer.render(bunkerScene, bunkerCamera);
+      }
+      if (missileRenderer && missileScene && missileCamera) {
+        missileRenderer.render(missileScene, missileCamera);
+      }
+    }
+
+    // =========================================================================
+    // 7. Sheet 3 카탈로그, Sheet 4 학습 데이터셋 & Sheet 5 제원표 렌더링
+    // =========================================================================
+    function renderSheet3Catalog() {
+      const wrap = document.getElementById('s3-catalog-buttons');
+      wrap.innerHTML = '';
+      MISSILE_ORDER.forEach(id => {
+        const active = id === catalogPreviewMissileId;
+        const btn = document.createElement('button');
+        btn.textContent = id;
+        btn.onclick = () => {
+          catalogPreviewMissileId = id;
+          renderSheet3Catalog();
+          renderSheet3Detail(id);
+          rebuildMissileScene(id);
+        };
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-lg text-xs font-mono-code font-bold bg-amber-400 text-slate-950 transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-mono-code bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition cursor-pointer';
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderSheet3Detail(missileId) {
+      const m = MISSILE_DB[missileId] || MISSILE_DB['Hyunmoo4 (2)'];
+      document.getElementById('s3-missile-title').textContent = `탄도미사일 3D 정밀 뷰어: ${m.name}`;
+      document.getElementById('s3-missile-badge').textContent = m.name;
+      document.getElementById('s3-detail-name').textContent = m.name;
+      document.getElementById('s3-detail-role').textContent = m.role;
+      document.getElementById('s3-detail-visual').textContent = m.visualNote;
+      document.getElementById('s3-spec-range').textContent = m.range;
+      document.getElementById('s3-spec-warhead').textContent = m.warhead;
+      document.getElementById('s3-spec-pen').textContent = m.penetration;
+      document.getElementById('s3-spec-speed').textContent = m.speed;
+    }
+
+    function renderSheets4And5() {
+      const tbody = document.getElementById('dataset-tbody');
+      tbody.innerHTML = '';
+
+      bunkers.forEach((b, idx) => {
+        const cClass =
+          b.country === '북한' ? 'bg-rose-500/15 text-rose-300' :
+          b.country === '중국' ? 'bg-amber-500/15 text-amber-300' :
+          'bg-cyan-500/15 text-cyan-300';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-900/50 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-mono-code text-slate-400">${b.id}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${cClass}">${b.country}</span></td>
+          <td class="py-2.5 px-3 font-semibold text-slate-100">${b.name}</td>
+          <td class="py-2.5 px-3">
+            <input type="number" min="5" max="150" value="${b.depth}"
+              onchange="updateTrainingRow(${idx}, 'depth', this.value)"
+              class="w-20 px-2 py-1 rounded bg-slate-950 border border-slate-700 font-mono-code text-sky-300 text-right" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" min="0.5" max="15" step="0.1" value="${b.wall}"
+              onchange="updateTrainingRow(${idx}, 'wall', this.value)"
+              class="w-20 px-2 py-1 rounded bg-slate-950 border border-slate-700 font-mono-code text-sky-300 text-right" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" min="1" max="5" value="${b.rock}"
+              onchange="updateTrainingRow(${idx}, 'rock', this.value)"
+              class="w-16 px-2 py-1 rounded bg-slate-950 border border-slate-700 font-mono-code text-amber-300 text-right" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" min="1" max="10" value="${b.airDefense}"
+              onchange="updateTrainingRow(${idx}, 'airDefense', this.value)"
+              class="w-16 px-2 py-1 rounded bg-slate-950 border border-slate-700 font-mono-code text-rose-300 text-right" />
+          </td>
+          <td class="py-2.5 px-3 font-mono-code text-xs font-bold text-emerald-300">${b.missile}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const specBody = document.getElementById('spec-table-tbody');
+      specBody.innerHTML = '';
+      MISSILE_ORDER.forEach(id => {
+        const m = MISSILE_DB[id];
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-900/50 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-3 font-mono-code font-bold text-amber-300">${m.name}</td>
+          <td class="py-3 px-3 text-slate-200">${m.role}</td>
+          <td class="py-3 px-3 font-mono-code text-white">${m.range}</td>
+          <td class="py-3 px-3 font-mono-code text-sky-300">${m.warhead}</td>
+          <td class="py-3 px-3 font-mono-code text-amber-200">${m.penetration}</td>
+          <td class="py-3 px-3 font-mono-code text-emerald-300">${m.speed}</td>
+          <td class="py-3 px-3">
+            <button onclick="inspectInSheet3('${m.id}')"
+              class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 text-xs font-semibold transition cursor-pointer">
+              Sheet 3 보기
+            </button>
+          </td>
+        `;
+        specBody.appendChild(tr);
+      });
+    }
+
+    function updateTrainingRow(idx, field, val) {
+      bunkers[idx][field] = Number(val);
+      trainKNNModel();
+      runAnalysis(false);
+      showToast(`'${bunkers[idx].name}' 데이터 변경 반영 및 모델 재학습 완료`);
+    }
+
+    function resetTrainingData() {
+      bunkers = JSON.parse(JSON.stringify(DEFAULT_BUNKERS));
+      trainKNNModel();
+      renderSheets4And5();
+      runAnalysis(false);
+      showToast('12개 지휘부 기본 데이터셋으로 복원되었습니다.');
+    }
+
+    function inspectInSheet3(missileId) {
+      catalogPreviewMissileId = missileId;
+      switchSheet('s3');
+    }
+
+    // =========================================================================
+    // 8. Excel 스타일 시트 전환 및 3D 캔버스 재마운트
+    // =========================================================================
+    function switchSheet(sheetKey) {
+      activeSheet = sheetKey;
+      const sheetMap = {
+        s1: { id: 'sheet-s1', label: 'SHEET 1 / 5 · ML 분류 & 추천' },
+        s2: { id: 'sheet-s2', label: 'SHEET 2 / 5 · 지휘부 3D 단면' },
+        s3: { id: 'sheet-s3', label: 'SHEET 3 / 5 · 미사일 3D 정밀' },
+        s4: { id: 'sheet-s4', label: 'SHEET 4 / 5 · 학습 데이터셋' },
+        s5: { id: 'sheet-s5', label: 'SHEET 5 / 5 · 미사일 제원표' }
+      };
+
+      Object.keys(sheetMap).forEach(k => {
+        const el = document.getElementById(sheetMap[k].id);
+        const btn = document.getElementById(`sheet-btn-${k}`);
+        if (k === sheetKey) {
+          el.classList.remove('hidden');
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-400', 'bg-slate-950/60');
+          document.getElementById('header-active-sheet').textContent = sheetMap[k].label;
+        } else {
+          el.classList.add('hidden');
+          btn.classList.remove('active');
+          btn.classList.add('text-slate-400', 'bg-slate-950/60');
+        }
+      });
+
+      // 활성 시트에 맞춰 공용 3D 캔버스 컨테이너 이동 및 리사이즈
+      if (bunkerRenderer) {
+        const targetBunkerSlot = sheetKey === 's2'
+          ? document.getElementById('s2-bunker-slot')
+          : document.getElementById('bunker-canvas-container');
+        if (targetBunkerSlot && bunkerRenderer.domElement.parentElement !== targetBunkerSlot) {
+          targetBunkerSlot.innerHTML = '';
+          targetBunkerSlot.appendChild(bunkerRenderer.domElement);
+        }
+        requestAnimationFrame(resizeBunkerCanvas);
+      }
+
+      if (missileRenderer) {
+        const targetMissileSlot = sheetKey === 's3'
+          ? document.getElementById('s3-missile-slot')
+          : document.getElementById('missile-canvas-container');
+        if (targetMissileSlot && missileRenderer.domElement.parentElement !== targetMissileSlot) {
+          targetMissileSlot.innerHTML = '';
+          targetMissileSlot.appendChild(missileRenderer.domElement);
+        }
+        requestAnimationFrame(resizeMissileCanvas);
+      }
+
+      if (sheetKey === 's3') {
+        renderSheet3Catalog();
+        renderSheet3Detail(catalogPreviewMissileId);
+        rebuildMissileScene(catalogPreviewMissileId);
+      } else if (sheetKey === 's1') {
+        rebuildMissileScene(aiRecommendedMissileId);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    window.onload = function () {
+      trainKNNModel();
+      renderSheets4And5();
+      renderSheet3Catalog();
+      initBunkerViewer();
+      initMissileViewer();
+      runAnalysis(false);
+      animateAll3D();
+    };
+  </script>
+</body>
+</html>
